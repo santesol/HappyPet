@@ -1,0 +1,157 @@
+:host {
+  --sidebar-width: 250px;
+  --sidebar-collapsed: 72px;
+}
+
+.sidebar {
+  position: fixed;
+  z-index: 100;
+  top: 68px;
+  bottom: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 12px 14px;
+  background: #ffffff;
+  border-right: 1px solid #e8ede9;
+  box-shadow: 6px 0 18px rgba(38, 155, 105, 0.04);
+  transition: width 220ms ease, transform 220ms ease;
+}
+
+.sidebar.collapsed { width: var(--sidebar-collapsed); }
+
+.sidebar-brand {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  overflow: hidden;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.brand-name { color: #e9782d; font-size: 1.15rem; font-weight: 800; white-space: nowrap; }
+
+.collapse-button {
+  position: absolute;
+  top: 21px;
+  right: -14px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dde6df;
+  border-radius: 50%;
+  background: #fff;
+  color: #e9782d;
+  box-shadow: 0 3px 10px rgba(0,0,0,.08);
+  cursor: pointer;
+  transition: transform 220ms ease, background 180ms ease;
+}
+
+.collapse-button:hover { background: white; }
+.collapse-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.collapsed .collapse-button { transform: rotate(180deg); }
+
+.sidebar-nav { flex: 1; overflow-y: auto; overflow-x: hidden; margin-top: 18px; }
+.nav-group { display: flex; flex-direction: column; gap: 5px; }
+.nav-group + .nav-group { margin-top: 18px; padding-top: 14px; border-top: 1px solid white; }
+
+.group-title {
+  margin: 0 10px 7px;
+  color:  #e9782d;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nav-group a,
+.sidebar-footer a,
+.logout-link {
+  position: relative;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #e9782d;
+  text-decoration: none;
+  font-size: .92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.nav-group a svg,
+.sidebar-footer a svg,
+.logout-link svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-group a:hover,
+.sidebar-footer a:hover,
+.logout-link:hover { background: #eff8f3; color: #e9782d; }
+.nav-group a.active,
+.sidebar-footer a.active { background: #dff3e8; color: #e9782d; font-weight: 800; }
+.nav-group a.active::before { content: ''; position: absolute; left: 0; width: 3px; height: 24px; border-radius: 0 4px 4px 0; background: #ffb788; }
+
+.collapsed .sidebar-brand,
+.collapsed .nav-group a,
+.collapsed .sidebar-footer a,
+.collapsed .logout-link { justify-content: center; padding-left: 0; padding-right: 0; }
+
+.cart-badge {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #ff8738;
+  color: #fff;
+  font-size: .72rem;
+}
+.badge-collapsed { position: absolute; top: 4px; right: 5px; min-width: 16px; height: 16px; font-size: .58rem; }
+
+.sidebar-footer { border-top: 1px solid #edf1ee; padding-top: 10px; }
+.logout-link { color: #bd4d45; }
+
+@media (max-width: 900px) {
+  :host { --sidebar-width: 250px; }
+  .sidebar {
+    top: 0;
+    z-index: 500;
+    width: var(--sidebar-width);
+    transform: translateX(-100%);
+    box-shadow: 12px 0 35px rgba(24, 52, 38, .16);
+  }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .sidebar.collapsed { width: var(--sidebar-width); }
+  .collapsed .sidebar-brand { justify-content: flex-start; padding: 0 10px; }
+  .collapsed .nav-group a,
+  .collapsed .sidebar-footer a,
+  .collapsed .logout-link { justify-content: flex-start; padding-left: 13px; padding-right: 13px; }
+  .collapse-button { display: none; }
+}

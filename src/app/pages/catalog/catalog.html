@@ -1,0 +1,111 @@
+<main class="catalog">
+  <section class="catalog-header">
+    <span class="eyebrow">TUDO PARA O BEM-ESTAR DO SEU PET</span>
+    <h1>Seu pet merece o melhor</h1>
+    <p>Encontre produtos para cuidar, alimentar e divertir seu melhor amigo.</p>
+  </section>
+
+  <section class="featured-section" aria-label="Produtos em destaque">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">ESCOLHIDOS COM CARINHO</span>
+        <h2>Produtos em destaque</h2>
+      </div>
+      <div class="carousel-buttons">
+        <button type="button" aria-label="Rolar produtos para a esquerda" (click)="rolarProdutos(-1)">‹</button>
+        <button type="button" aria-label="Rolar produtos para a direita" (click)="rolarProdutos(1)">›</button>
+      </div>
+    </div>
+
+    <div class="product-carousel" #productTrack>
+      @for (produto of produtosDestaque(); track produto.id) {
+        <div class="carousel-card">
+          <app-product-card
+            [produto]="produto"
+            (favoritoAlterado)="atualizarFavorito($event)"
+            (adicionar)="adicionarAoCarrinho($event)"
+            (ver)="verProduto($event)"
+          />
+        </div>
+      }
+    </div>
+    <p class="scroll-hint">Deslize para o lado para ver mais produtos</p>
+  </section>
+
+  <section class="all-products">
+    <div class="section-heading products-title">
+      <div>
+        <span class="eyebrow">ENCONTRE O QUE PRECISA</span>
+        <h2>Todos os produtos</h2>
+      </div>
+      <span class="results-count">{{ produtosFiltrados().length }} produtos</span>
+    </div>
+
+    <section class="catalog-controls" aria-label="Busca e filtros de produtos">
+      <label class="search-field" for="search-products">
+        <span class="sr-only">Buscar produtos</span>
+        <input
+          id="search-products"
+          type="search"
+          [value]="searchTerm()"
+          (input)="searchTerm.set($any($event.target).value)"
+          placeholder="Buscar por nome, categoria ou descrição"
+          aria-label="Buscar produtos"
+        />
+      </label>
+
+      <div class="filter-row">
+        <label class="filter-control">
+          <span>Categoria</span>
+          <select [value]="selectedTag()" (change)="selectedTag.set($any($event.target).value)">
+            @for (tag of tags(); track tag) {
+              <option [value]="tag">{{ tag }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-control">
+          <span>Faixa de preço</span>
+          <select [value]="faixaPreco()" (change)="faixaPreco.set($any($event.target).value)">
+            <option value="Todas">Todos os preços</option>
+            <option value="ate50">Até R$ 50</option>
+            <option value="50a100">De R$ 50 a R$ 100</option>
+            <option value="acima100">Acima de R$ 100</option>
+          </select>
+        </label>
+
+        <label class="filter-control">
+          <span>Ordenar por</span>
+          <select [value]="ordenacao()" (change)="ordenacao.set($any($event.target).value)">
+            <option value="relevancia">Mais relevantes</option>
+            <option value="menor-preco">Menor preço</option>
+            <option value="maior-preco">Maior preço</option>
+            <option value="nome">Nome (A–Z)</option>
+          </select>
+        </label>
+      </div>
+
+      @if (searchTerm() || selectedTag() !== 'Todas' || faixaPreco() !== 'Todas' || ordenacao() !== 'relevancia') {
+        <button type="button" class="clear-filters" (click)="limparFiltros()">Limpar filtros</button>
+      }
+    </section>
+
+    @if (produtosFiltrados().length === 0) {
+      <section class="empty-state" aria-live="polite">
+        <p>Nenhum produto encontrado com os filtros atuais.</p>
+        <button type="button" class="clear-filters" (click)="limparFiltros()">Limpar filtros</button>
+      </section>
+    } @else {
+      <section class="product-grid">
+        @for (produto of produtosFiltrados(); track produto.id) {
+          <app-product-card
+            [produto]="produto"
+            (favoritoAlterado)="atualizarFavorito($event)"
+            (adicionar)="adicionarAoCarrinho($event)"
+            (ver)="verProduto($event)"
+          />
+        }
+      </section>
+    }
+  </section>
+</main>
