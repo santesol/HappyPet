@@ -6,7 +6,7 @@ const initialProducts: Produto[] = [
     nome: 'Coleira Happy',
     descricao: 'Coleira confortável para cães',
     preco: 39.9,
-    imagem: 'https://oopsdog.com.br/wp-content/uploads/TAG-REF-13.jpg',
+    imagem: 'https://www.petelegante.com.br/media/catalog/product/cache/c7324ab12751d83f0d1eb575fc175080/c/o/coleira-happy-com-pingente-inox-102284.jpg',
     categoria: 'Coleiras',
     favorito: false
   },
@@ -33,7 +33,7 @@ const initialProducts: Produto[] = [
     nome: 'Comedouro Pet',
     descricao: 'Comedouro prático e resistente',
     preco: 49.9,
-    imagem: 'https://http2.mlstatic.com/D_NQ_NP_2X_941705-MLB110915809872_052026-F-comedouro-bebedouro-inox-304-pet-base-antiderrapante-1500ml.webp',
+    imagem: 'https://http2.mlstatic.com/D_NQ_NP_889910-MLA104311629566_012026-O.webp',
     categoria: 'Alimentação',
     favorito: false
   },
@@ -42,7 +42,7 @@ const initialProducts: Produto[] = [
     nome: 'Ração Premium',
     descricao: 'Nutrição completa para o dia a dia',
     preco: 119.9,
-    imagem: '/img/animal.png',
+    imagem: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-9DbGAa5RvMX1eXAmeitvf_fbUwzAhAqxm3aHhuMdiQ&s=10',
     categoria: 'Alimentação',
     favorito: false
   },
@@ -51,7 +51,7 @@ const initialProducts: Produto[] = [
     nome: 'Guia para Passeio',
     descricao: 'Guia resistente e confortável para passeios',
     preco: 34.9,
-    imagem: 'https://oopsdog.com.br/wp-content/uploads/TAG-REF-13.jpg',
+    imagem: 'https://images.petz.com.br/fotos/1676655935788.jpg',
     categoria: 'Coleiras',
     favorito: false
   },
@@ -60,7 +60,7 @@ const initialProducts: Produto[] = [
     nome: 'Arranhador para Gatos',
     descricao: 'Espaço para brincar e cuidar das unhas',
     preco: 79.9,
-    imagem: '/img/animal.png',
+    imagem: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPl-Q8aB4dDOAG5i7RYRFbvSGc5p1WwEFT4C6VYUUHzA&s=10',
     categoria: 'Brinquedos',
     favorito: false
   },
@@ -69,7 +69,7 @@ const initialProducts: Produto[] = [
     nome: 'Areia Higiênica',
     descricao: 'Mais praticidade para a higiene do seu gato',
     preco: 24.9,
-    imagem: '/img/animal.png',
+    imagem: 'https://images.petz.com.br/fotos/20035570000079_1738776215639.jpg',
     categoria: 'Higiene',
     favorito: false
   },
@@ -78,7 +78,7 @@ const initialProducts: Produto[] = [
     nome: 'Bolsa de Transporte',
     descricao: 'Transporte seu pet com conforto e segurança',
     preco: 139.9,
-    imagem: '/img/animal.png',
+    imagem: 'https://http2.mlstatic.com/D_NQ_NP_2X_939203-MLB119829745067_102026-F-bolsa-transporte-pet-aviao-cabine-caes-gatos-viagem.webp',
     categoria: 'Acessórios',
     favorito: false
   },
@@ -87,7 +87,7 @@ const initialProducts: Produto[] = [
     nome: 'Escova Pet',
     descricao: 'Ajuda a remover pelos soltos com facilidade',
     preco: 19.9,
-    imagem: '/img/animal.png',
+    imagem: 'https://cobasi.vteximg.com.br/arquivos/ids/200034/Escova-Dupla-HomePet-1.jpg?v=636715588505170000',
     categoria: 'Higiene',
     favorito: false
   }
