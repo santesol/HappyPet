@@ -1,22 +1,29 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, HostListener, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { RouterOutlet, RouterLink, Router } from '@angular/router';
 import { cart } from './services/cart';
+import { Sidebar } from './shared/sidebar/sidebar';
 
-
-
-import { Login } from './login/login';
-import { Cadastro } from './cadastro/cadastro';
 
 @Component({
   selector: 'app-root',
 
-  imports: [RouterOutlet, RouterLink, Login, Cadastro],
+  imports: [RouterOutlet, RouterLink, Sidebar],
 
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {
+export class App implements AfterViewInit {
   protected readonly title = signal('pet-shop');
+  readonly sidebarCollapsed = signal(false);
+  readonly mobileSidebarOpen = signal(false);
+  readonly headerVisible = signal(true);
+  readonly headerHeight = signal(68);
+
+  @ViewChild('appHeader')
+  private appHeader?: ElementRef<HTMLElement>;
+
+  private resizeObserver?: ResizeObserver;
+  private lastScrollPosition = 0;
 
   logado = false;
 
@@ -36,6 +43,40 @@ export class App {
 
       this.mostrarNotificacao(evento.detail);
     });
+  }
+
+  ngAfterViewInit(): void {
+    if (!this.appHeader) return;
+
+    const header = this.appHeader.nativeElement;
+    this.updateHeaderHeight(header);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.updateHeaderHeight(header));
+      this.resizeObserver.observe(header);
+    }
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    const currentScroll = Math.max(window.scrollY, 0);
+
+    if (currentScroll <= 10) {
+      this.headerVisible.set(true);
+    } else if (currentScroll > this.lastScrollPosition + 4) {
+      this.headerVisible.set(false);
+    } else if (currentScroll < this.lastScrollPosition - 4) {
+      this.headerVisible.set(true);
+    }
+
+    this.lastScrollPosition = currentScroll;
+  }
+
+  private updateHeaderHeight(header: HTMLElement): void {
+    const height = Math.ceil(header.getBoundingClientRect().height);
+    if (height > 0) {
+      this.headerHeight.set(height);
+    }
   }
 
   verificarLogin(): void {
@@ -68,5 +109,13 @@ export class App {
 
   carrinhoItemCount(): number {
     return cart.totalItems ();
+  }
+
+  toggleMobileSidebar(): void {
+    this.mobileSidebarOpen.update(open => !open);
+  }
+
+  closeMobileSidebar(): void {
+    this.mobileSidebarOpen.set(false);
   }
 }
