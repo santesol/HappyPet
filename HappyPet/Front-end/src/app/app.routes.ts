@@ -18,8 +18,8 @@ export const routes: Routes = [
     component: CartPage
   },
   {
-  path: 'favoritos',
-  component: Favoritos
+   path: 'favoritos',
+    component: Favoritos
   },
   {
   path: 'pedido-confirmado',

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import {beforeEach, describe, expect} from '@angular/core/testing';
 import { Catalog } from './catalog';
 
 describe('Catalog', () => {
