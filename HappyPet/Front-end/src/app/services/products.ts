@@ -125,6 +125,14 @@ export class ProductsService {
     return this.produtos.filter(produto => produto.favorito);
   }
 
+  listarAsync(): Promise<Produto[]> {
+    return Promise.resolve(this.listar());
+  }
+
+  buscarPorIdAsync(id: number): Promise<Produto | undefined> {
+    return Promise.resolve(this.buscarPorId(id));
+  }
+
   private salvarFavoritos(): void {
     const favoritos = this.produtos
       .filter(produto => produto.favorito)

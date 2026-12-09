@@ -38,13 +38,31 @@ export class ProductCard {
 
   favoritar(): void {
     const produto = this.produto;
+    const seraFavoritado = !produto.favorito;
+
     this.favoritoAlterado.emit(produto);
+
+    window.dispatchEvent(
+      new CustomEvent('notificacao', {
+        detail: seraFavoritado
+          ? 'Produto adicionado aos favoritos.'
+          : 'Produto removido dos favoritos.',
+      })
+    );
   }
 
   adicionarAoCarrinho(): void {
     const produto = this.produto;
+
     this.adicionar.emit(produto);
     this.added = true;
+
+    window.dispatchEvent(
+      new CustomEvent('notificacao', {
+        detail: { tipo: 'carrinho', quantidade: 1 },
+      })
+    );
+
     setTimeout(() => (this.added = false), 900);
   }
 
