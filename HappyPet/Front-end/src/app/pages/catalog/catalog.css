@@ -225,6 +225,10 @@
   border: 0;
 }
 
+.carregamento-erro {
+  border-color: #efb58a;
+}
+
 @media (max-width: 1000px) {
   .product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -18,15 +18,21 @@
     </div>
 
     <div class="product-carousel" #productTrack>
-      @for (produto of produtosDestaque(); track produto.id) {
-        <div class="carousel-card">
-          <app-product-card
-            [produto]="produto"
-            (favoritoAlterado)="atualizarFavorito($event)"
-            (adicionar)="adicionarAoCarrinho($event)"
-            (ver)="verProduto($event)"
-          />
-        </div>
+      @if (loading()) {
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+          <div class="carousel-card"><app-product-card-skeleton /></div>
+        }
+      } @else if (!carregamentoErro()) {
+        @for (produto of produtosDestaque(); track produto.id) {
+          <div class="carousel-card">
+            <app-product-card
+              [produto]="produto"
+              (favoritoAlterado)="atualizarFavorito($event)"
+              (adicionar)="adicionarAoCarrinho($event)"
+              (ver)="verProduto($event)"
+            />
+          </div>
+        }
       }
     </div>
     <p class="scroll-hint">Deslize para o lado para ver mais produtos</p>
@@ -90,7 +96,18 @@
       }
     </section>
 
-    @if (produtosFiltrados().length === 0) {
+    @if (loading()) {
+      <section class="product-grid" aria-busy="true" aria-label="Carregando produtos">
+        @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
+          <app-product-card-skeleton />
+        }
+      </section>
+    } @else if (carregamentoErro()) {
+      <section class="empty-state carregamento-erro" role="alert">
+        <p>{{ carregamentoErro() }}</p>
+        <button type="button" class="clear-filters" (click)="tentarNovamente()">Tentar novamente</button>
+      </section>
+    } @else if (produtosFiltrados().length === 0) {
       <section class="empty-state" aria-live="polite">
         <p>Nenhum produto encontrado com os filtros atuais.</p>
         <button type="button" class="clear-filters" (click)="limparFiltros()">Limpar filtros</button>

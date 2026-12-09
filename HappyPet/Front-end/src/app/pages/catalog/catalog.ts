@@ -1,19 +1,23 @@
 import { Component, computed, signal, ElementRef, ViewChild } from '@angular/core';
 import { ProductCard, Produto } from '../../components/product-card/product-card';
+import { ProductCardSkeleton } from '../../components/product-card-skeleton/product-card-skeleton';
 import { cart } from '../../services/cart';
 import { productsService } from '../../services/products';
 import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-catalog',
-  imports: [ProductCard],
+  imports: [ProductCard, ProductCardSkeleton],
   templateUrl: './catalog.html',
   styleUrl: './catalog.css'
 })
 export class Catalog {
   @ViewChild('productTrack') productTrack?: ElementRef<HTMLElement>;
 
-  produtos = signal<Produto[]>(productsService.listar());
+  produtos = signal<Produto[]>([]);
+  loading = signal(true);
+  carregamentoErro = signal('');
+
   searchTerm = signal('');
   selectedTag = signal('Todas');
   faixaPreco = signal('Todas');
@@ -62,7 +66,26 @@ export class Catalog {
 
   produtosDestaque = computed(() => this.produtos().slice(0, 6));
 
-  constructor(private router: Router) {}
+  constructor(private router: Router) {
+    void this.carregarProdutos();
+  }
+
+  private async carregarProdutos(): Promise<void> {
+    this.loading.set(true);
+    this.carregamentoErro.set('');
+
+    try {
+      this.produtos.set(await productsService.listarAsync());
+    } catch {
+      this.carregamentoErro.set('Não foi possível carregar os produtos. Tente novamente.');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  tentarNovamente(): void {
+    void this.carregarProdutos();
+  }
 
   rolarProdutos(direcao: number): void {
     this.productTrack?.nativeElement.scrollBy({

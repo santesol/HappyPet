@@ -1,5 +1,5 @@
 import { Component, signal, HostListener, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
-import { RouterOutlet, RouterLink, Router } from '@angular/router';
+import { RouterOutlet, RouterLink, Router, NavigationEnd } from '@angular/router';
 import { cart } from './services/cart';
 import { Sidebar } from './shared/sidebar/sidebar';
 
@@ -18,9 +18,14 @@ export class App implements AfterViewInit {
   readonly mobileSidebarOpen = signal(false);
   readonly headerVisible = signal(true);
   readonly headerHeight = signal(68);
+  readonly accountPopoverOpen = signal(false);
+  nomeUsuario = '';
 
   @ViewChild('appHeader')
   private appHeader?: ElementRef<HTMLElement>;
+
+  @ViewChild('accountContainer')
+  private accountContainer?: ElementRef<HTMLElement>;
 
   private resizeObserver?: ResizeObserver;
   private lastScrollPosition = 0;
@@ -30,6 +35,8 @@ export class App implements AfterViewInit {
   mensagem = signal('');
 
   private timeoutMensagem: ReturnType<typeof setTimeout> | undefined;
+  private contadorProdutosAdicionados = 0;
+  private timeoutAccountPopover: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private router: Router) {
     this.verificarLogin();
@@ -39,9 +46,19 @@ export class App implements AfterViewInit {
     });
 
     window.addEventListener('notificacao', (event: Event) => {
-      const evento = event as CustomEvent<string>;
+      const evento = event as CustomEvent<string | { tipo: 'carrinho'; quantidade: number }>;
 
-      this.mostrarNotificacao(evento.detail);
+      if (typeof evento.detail === 'string') {
+        this.mostrarNotificacao(evento.detail);
+      } else if (evento.detail?.tipo === 'carrinho') {
+        this.contarProdutosAdicionados(evento.detail.quantidade);
+      }
+    });
+
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.accountPopoverOpen.set(false);
+      }
     });
   }
 
@@ -81,6 +98,18 @@ export class App implements AfterViewInit {
 
   verificarLogin(): void {
     this.logado = localStorage.getItem('logado') === 'true';
+
+    if (this.logado) {
+      try {
+        const usuario = JSON.parse(localStorage.getItem('usuario') ?? '{}') as { nome?: string };
+        this.nomeUsuario = usuario.nome?.trim() || 'Usuário';
+      } catch {
+        this.nomeUsuario = 'Usuário';
+      }
+    } else {
+      this.nomeUsuario = '';
+      this.accountPopoverOpen.set(false);
+    }
   }
 
   sair(): void {
@@ -107,6 +136,27 @@ export class App implements AfterViewInit {
     }, 3500);
   }
 
+  contarProdutosAdicionados(quantidade: number): void {
+    this.contadorProdutosAdicionados += quantidade;
+
+    this.mostrarNotificacao(
+      `${this.contadorProdutosAdicionados} ${
+        this.contadorProdutosAdicionados === 1
+          ? 'produto adicionado ao carrinho.'
+          : 'produtos adicionados ao carrinho.'
+      }`
+    );
+
+    if (this.timeoutMensagem) {
+      clearTimeout(this.timeoutMensagem);
+    }
+
+    this.timeoutMensagem = setTimeout(() => {
+      this.mensagem.set('');
+      this.contadorProdutosAdicionados = 0;
+    }, 3500);
+  }
+
   carrinhoItemCount(): number {
     return cart.totalItems ();
   }
@@ -117,5 +167,44 @@ export class App implements AfterViewInit {
 
   closeMobileSidebar(): void {
     this.mobileSidebarOpen.set(false);
+  }
+
+  abrirAccountPopover(): void {
+    if (this.timeoutAccountPopover) {
+      clearTimeout(this.timeoutAccountPopover);
+      this.timeoutAccountPopover = undefined;
+    }
+    this.accountPopoverOpen.set(true);
+  }
+
+  fecharAccountPopover(): void {
+    if (this.timeoutAccountPopover) {
+      clearTimeout(this.timeoutAccountPopover);
+    }
+
+    this.timeoutAccountPopover = setTimeout(() => {
+      this.accountPopoverOpen.set(false);
+    }, 180);
+  }
+
+  alternarAccountPopover(): void {
+    this.accountPopoverOpen.update(aberto => !aberto);
+  }
+
+  navegarEResolverConta(rota: string): void {
+    this.accountPopoverOpen.set(false);
+    this.router.navigate([rota]);
+  }
+
+  @HostListener('document:keydown.escape')
+  fecharAccountPopoverComEscape(): void {
+    this.accountPopoverOpen.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  fecharAoClicarFora(event: MouseEvent): void {
+    if (!this.accountContainer?.nativeElement.contains(event.target as Node)) {
+      this.accountPopoverOpen.set(false);
+    }
   }
 }

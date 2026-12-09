@@ -170,9 +170,13 @@
 
 /* CONTADOR DO CARRINHO */
 .cart-count {
+  background: white;
   color: #ff8738;
+
   border-radius: 999px;
+
   padding: 3px 8px;
+
   font-size: 0.8rem;
   font-weight: 800;
 }
@@ -184,21 +188,6 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-
-
-/* CONTADOR DO CARRINHO */
-
-.cart-count {
-  background: white;
-  color: #ff8738;
-
-  border-radius: 999px;
-
-  padding: 3px 8px;
-
-  font-size: 0.8rem;
-  font-weight: 800;
 }
 
 
@@ -276,6 +265,9 @@
 /* RESPONSIVO */
 
 @media (max-width: 900px) {
+  .main-content {
+    margin-left: 0;
+  }
 
   .app-header {
     padding: 0 20px;
@@ -315,3 +307,24 @@
   }
 
 }
+
+/* POPOVER DA CONTA */
+.account-container { position: relative; display: flex; align-items: center; }
+.account-button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: white; cursor: pointer; transition: background 180ms ease, transform 180ms ease; }
+.account-button:hover, .account-button[aria-expanded="true"] { background: rgba(255,255,255,.18); transform: translateY(-1px); }
+.account-popover { position: absolute; top: calc(100% + 2px); right: 0; width: 250px; box-sizing: border-box; padding: 18px; border: 1px solid #eee5de; border-radius: 14px; background: #fff; color: #292522; box-shadow: 0 14px 32px rgba(78,48,28,.18); z-index: 500; animation: accountPopoverIn 180ms ease-out; }
+.account-popover::before { content: ''; position: absolute; top: -7px; right: 15px; width: 14px; height: 14px; border-top: 1px solid #eee5de; border-left: 1px solid #eee5de; background: #fff; transform: rotate(45deg); }
+.account-popover::after { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; background: transparent; }
+.account-welcome, .account-greeting { margin: 0 0 14px; color: #292522; font-size: 15px; font-weight: 800; line-height: 1.35; }
+.account-greeting strong { color: #d96d27; }
+.account-primary-button { width: 100%; min-height: 44px; border: 1px solid #ff8738; border-radius: 10px; background: #ff8738; color: #fff; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 7px 16px rgba(255,135,56,.22); transition: 180ms ease; }
+.account-primary-button:hover { border-color: #ed7628; background: #ed7628; transform: translateY(-1px); }
+.account-signup { margin: 12px 0 0; color: #746b64; font-size: 13px; text-align: center; }
+.account-link { border: 0; padding: 0; background: transparent; color: #d96d27; font: inherit; font-weight: 800; cursor: pointer; }
+.account-link:hover { text-decoration: underline; }
+.account-menu { display: flex; flex-direction: column; gap: 4px; }
+.account-menu button { width: 100%; border: 0; border-radius: 8px; padding: 10px 9px; background: transparent; color: #292522; font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; transition: 180ms ease; }
+.cart-link:hover,
+.account-menu button:hover { background: #fff0e4; color: #d96d27; transform: translateX(2px); }
+.account-menu .account-logout { margin-top: 6px; border-top: 1px solid #eee5de; border-radius: 0 0 8px 8px; color: #d95b58; }
+@keyframes accountPopoverIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }

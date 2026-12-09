@@ -8,14 +8,40 @@
       Happy Pet
     </div>
 
-    <nav class="main-nav">
-      @if (!logado) {
-        <a routerLink="/login"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-user-round preview-icon"><path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/></svg></a>
-      }
-      @if (logado) {
-        <a routerLink="/conta"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-user-round preview-icon"><path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/></svg></a>
-      
-      }
+    <nav class="main-nav" aria-label="Conta do usuário">
+      <div #accountContainer class="account-container"
+           (mouseenter)="abrirAccountPopover()"
+           (mouseleave)="fecharAccountPopover()">
+        <button type="button" class="account-button"
+                aria-label="Abrir menu da conta"
+                aria-controls="account-popover"
+                [attr.aria-expanded]="accountPopoverOpen()"
+                (click)="alternarAccountPopover()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>
+          </svg>
+        </button>
+
+        @if (accountPopoverOpen()) {
+          <div id="account-popover" class="account-popover" role="dialog" aria-label="Menu da conta">
+            @if (!logado) {
+              <p class="account-welcome">Bem-vindo ao Happy Pet!</p>
+              <button type="button" class="account-primary-button" (click)="navegarEResolverConta('/login')">Entrar</button>
+              <p class="account-signup">Não tem cadastro?
+                <button type="button" class="account-link" (click)="navegarEResolverConta('/cadastro')">Criar conta</button>
+              </p>
+            } @else {
+              <p class="account-greeting">Olá, <strong>{{ nomeUsuario }}</strong></p>
+              <nav class="account-menu" aria-label="Opções da conta">
+                <button type="button" (click)="navegarEResolverConta('/conta')">Minha conta</button>
+                <button type="button" (click)="navegarEResolverConta('/pedido-confirmado')">Meus pedidos</button>
+                <button type="button" (click)="navegarEResolverConta('/favoritos')">Favoritos</button>
+                <button type="button" class="account-logout" (click)="sair(); fecharAccountPopover()">Sair da conta</button>
+              </nav>
+            }
+          </div>
+        }
+      </div>
     </nav>
 
     <nav class="header-actions">

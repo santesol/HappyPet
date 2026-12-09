@@ -1,35 +1,111 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { productsService } from '../../services/products';
 import { Produto } from '../../components/product-card/product-card';
 import { cart } from '../../services/cart';
 import { CurrencyPipe } from '@angular/common';
+import { ProductDetailSkeleton } from './product-detail-skeleton';
 
 @Component({
   selector: 'app-product-detail',
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, ProductDetailSkeleton],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.css',
 })
 export class ProductDetail {
   produto?: Produto;
+  quantidade = 1;
+  imagemSelecionada = '';
+  adicionando = false;
+  private timeoutFeedback?: ReturnType<typeof setTimeout>;
+
+  loading = signal(true);
+  carregamentoErro = signal('');
 
   constructor(private route: ActivatedRoute, private router: Router) {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    const p = productsService.buscarPorId(id);
+    void this.carregarProduto();
+  }
 
-    if (!p) {
-      // se não existe, volta para catálogo
-      this.router.navigate(['/']);
-      return;
+  private async carregarProduto(): Promise<void> {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.loading.set(true);
+    this.carregamentoErro.set('');
+
+    try {
+      const produto = await productsService.buscarPorIdAsync(id);
+
+      if (!produto) {
+        this.loading.set(false);
+        this.router.navigate(['/']);
+        return;
+      }
+
+      this.produto = produto;
+      this.imagemSelecionada = produto.imagem;
+    } catch {
+      this.carregamentoErro.set('Não foi possível carregar os detalhes do produto.');
+    } finally {
+      this.loading.set(false);
     }
-    this.produto = p;
+  }
+
+  alterarQuantidade(valor: number): void {
+    this.quantidade = Math.max(1, this.quantidade + valor);
+  }
+
+  selecionarImagem(imagem: string): void {
+    this.imagemSelecionada = imagem;
+  }
+
+  alternarFavorito(): void {
+    if (!this.produto) return;
+
+    productsService.alternarFavorito(this.produto.id);
+    this.produto = productsService.buscarPorId(this.produto.id);
+
+    window.dispatchEvent(
+      new CustomEvent('notificacao', {
+        detail: this.produto?.favorito
+          ? 'Produto adicionado aos favoritos.'
+          : 'Produto removido dos favoritos.',
+      })
+    );
+  }
+
+  adicionarAoCarrinho(): void {
+    if (!this.produto) return;
+
+    const quantidadeAdicionada = this.quantidade;
+
+    cart.adicionar(this.produto, quantidadeAdicionada);
+    this.adicionando = true;
+
+    if (this.timeoutFeedback) {
+      clearTimeout(this.timeoutFeedback);
+    }
+
+    this.timeoutFeedback = setTimeout(() => {
+      this.adicionando = false;
+      this.quantidade = 1;
+    }, 900);
+
+    window.dispatchEvent(
+      new CustomEvent('notificacao', {
+        detail: { tipo: 'carrinho', quantidade: quantidadeAdicionada },
+      })
+    );
   }
 
   comprar(): void {
-    if (!this.produto) return;
-  cart.adicionar(this.produto, 1);
-  this.router.navigate(['/cart']);
+    this.adicionarAoCarrinho();
+    this.router.navigate(['/cart']);
   }
 
+  voltarAoCatalogo(): void {
+    this.router.navigate(['/']);
+  }
+
+  tentarNovamente(): void {
+    void this.carregarProduto();
+  }
 }
