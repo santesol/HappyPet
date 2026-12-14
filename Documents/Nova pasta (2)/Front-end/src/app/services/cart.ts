@@ -1,7 +1,7 @@
 import { Produto } from '../components/product-card/product-card';
 import { productsService } from './products';
-import { cart } from '../../services/cart';
-import type { CarrinhoItem } from '../../services/cart';
+
+
 
 export interface CarrinhoItem {
   produto: Produto;
@@ -187,3 +187,4 @@ export class CarrinhoService {
     );
   }
 }
+export const cart = new CarrinhoService();

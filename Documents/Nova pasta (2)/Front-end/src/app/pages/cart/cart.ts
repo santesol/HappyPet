@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-
 import { cart, CarrinhoItem } from '../../services/cart';
+
 
 import { CurrencyPipe } from '@angular/common';
 
@@ -104,5 +104,6 @@ export class CartPage {
     this.reload();
 
     this.router.navigate(['/pedido-confirmado']);
+    
   }
 }
