@@ -1,0 +1,79 @@
+<aside class="sidebar"
+       [class.collapsed]="collapsed()"
+       [class.mobile-open]="mobileOpen()"
+       [class.header-hidden]="!headerVisible()"
+       [style]="{'--header-height': headerHeight() + 'px'}">
+  <div class="sidebar-brand">
+    <img src="/icon/icon.png" alt="" class="brand-icon" />
+    @if (!collapsed()) {
+      <span class="brand-name">Happy Pet</span>
+    }
+  </div>
+
+  <button type="button" class="collapse-button" (click)="toggleCollapsed()"
+          [attr.aria-label]="collapsed() ? 'Expandir menu' : 'Recolher menu'"
+          [attr.title]="collapsed() ? 'Expandir menu' : 'Recolher menu'">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
+  </button>
+
+  <nav class="sidebar-nav" aria-label="Navegação principal">
+    <div class="nav-group">
+      @if (!collapsed()) { <p class="group-title">Navegação</p> }
+
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"
+         (click)="selectNavigation()" [attr.title]="collapsed() ? 'Início' : null">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>
+        @if (!collapsed()) { <span>Início / Catálogo</span> }
+      </a>
+
+      @if (logado()) {
+        <a routerLink="/pedidos" routerLinkActive="active" (click)="selectNavigation()"
+           [attr.title]="collapsed() ? 'Meus pedidos' : null">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock preview-icon"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          @if (!collapsed()) { <span>Meus pedidos</span> }
+        </a>
+      }
+
+      <a routerLink="/favoritos" routerLinkActive="active" (click)="selectNavigation()"
+         [attr.title]="collapsed() ? 'Favoritos' : null">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.7-7.5 1.1-1.1a5.5 5.5 0 0 0 0-7.8z" /></svg>
+        @if (!collapsed()) { <span>Favoritos</span> }
+      </a>
+    </div>
+
+    <div class="nav-group preferences">
+      @if (!collapsed()) { <p class="group-title">Preferências</p> }
+      <a routerLink="/config" routerLinkActive="active" (click)="selectNavigation()"
+         [attr.title]="collapsed() ? 'Configurações' : null">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bolt preview-icon"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16"/><circle cx="12" cy="12" r="4"/></svg>
+        @if (!collapsed()) { <span>Configurações</span> }
+      </a>
+
+      @if (logado()) {
+        <a routerLink="/conta" routerLinkActive="active" (click)="selectNavigation()"
+           [attr.title]="collapsed() ? 'Informações da conta' : null">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          @if (!collapsed()) { <span>Informações da conta</span> }
+        </a>
+      }
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    @if (logado()) {
+      <button type="button" class="logout-link" (click)="sair()"
+              [attr.title]="collapsed() ? 'Sair da conta' : null">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>
+        @if (!collapsed()) { <span>Sair da conta</span> }
+      </button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active" (click)="selectNavigation()"
+         [attr.title]="collapsed() ? 'Entrar' : null">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>
+        @if (!collapsed()) { <span>Entrar</span> }
+      </a>
+    }
+  </div>
+</aside>

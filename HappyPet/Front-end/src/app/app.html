@@ -1,0 +1,81 @@
+<div class="app-shell"
+     [class.sidebar-collapsed]="sidebarCollapsed()"
+     [class.header-hidden]="!headerVisible()"
+     [style]="{'--header-height': headerHeight() + 'px'}">
+  <header #appHeader class="app-header" [class.header-hidden]="!headerVisible()">
+    <div class="logo">
+      <img src="/icon/icon.png" alt="" class="logo-icon" />
+      Happy Pet
+    </div>
+
+    <nav class="main-nav" aria-label="Conta do usuário">
+      <div #accountContainer class="account-container"
+           (mouseenter)="abrirAccountPopover()"
+           (mouseleave)="fecharAccountPopover()">
+        <button type="button" class="account-button"
+                aria-label="Abrir menu da conta"
+                aria-controls="account-popover"
+                [attr.aria-expanded]="accountPopoverOpen()"
+                (click)="alternarAccountPopover()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>
+          </svg>
+        </button>
+
+        @if (accountPopoverOpen()) {
+          <div id="account-popover" class="account-popover" role="dialog" aria-label="Menu da conta">
+            @if (!logado) {
+              <p class="account-welcome">Bem-vindo ao Happy Pet!</p>
+              <button type="button" class="account-primary-button" (click)="navegarEResolverConta('/login')">Entrar</button>
+              <p class="account-signup">Não tem cadastro?
+                <button type="button" class="account-link" (click)="navegarEResolverConta('/cadastro')">Criar conta</button>
+              </p>
+            } @else {
+              <p class="account-greeting">Olá, <strong>{{ nomeUsuario }}</strong></p>
+              <nav class="account-menu" aria-label="Opções da conta">
+                <button type="button" (click)="navegarEResolverConta('/conta')">Minha conta</button>
+                <button type="button" (click)="navegarEResolverConta('/pedido-confirmado')">Meus pedidos</button>
+                <button type="button" (click)="navegarEResolverConta('/favoritos')">Favoritos</button>
+                <button type="button" class="account-logout" (click)="sair(); fecharAccountPopover()">Sair da conta</button>
+              </nav>
+            }
+          </div>
+        }
+      </div>
+    </nav>
+
+    <nav class="header-actions">
+      <a routerLink="/cart" class="cart-link" aria-label="Ver carrinho">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart preview-icon"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg>
+        <span class="cart-count">{{ carrinhoItemCount() }}</span>
+      </a>
+    </nav>
+  </header>
+
+  @if (mensagem()) {
+    <div class="notificacao">
+      <span class="notificacao-icone"><img src="/icon/icon.png" alt="" class="logo-icon" /></span>
+      <span>{{ mensagem() }}</span>
+    </div>
+  }
+
+  @if (mobileSidebarOpen()) {
+    <button type="button" class="sidebar-overlay" (click)="closeMobileSidebar()" aria-label="Fechar menu"></button>
+  }
+
+  <app-sidebar
+    [collapsed]="sidebarCollapsed()"
+    [mobileOpen]="mobileSidebarOpen()"
+    [headerVisible]="headerVisible()"
+    [headerHeight]="headerHeight()"
+    [logado]="logado"
+    [cartCount]="carrinhoItemCount()"
+    (collapseToggle)="sidebarCollapsed.update(value => !value)"
+    (navigationSelected)="closeMobileSidebar()"
+    (logout)="sair(); closeMobileSidebar()">
+  </app-sidebar>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
