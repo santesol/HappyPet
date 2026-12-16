@@ -1,0 +1,28 @@
+:host { display: block; height: 100%; }
+
+.product-card {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+.product-image { width: 100%; height: 180px; }
+.product-info { padding: 14px; }
+.skeleton-line { height: 18px; margin-bottom: 8px; border-radius: 8px; }
+.title-line { width: 72%; }
+.description-line { width: 92%; height: 13px; }
+.price-line { width: 38%; height: 20px; margin: 10px 0 14px; }
+.card-actions { display: flex; gap: 6px; }
+.action-line { flex: 1; height: 52px; border-radius: 11px; }
+.favorite-line { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 11px; }
+
+.skeleton-block { background: #eceae8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    background: #eceae8;
+  }
+}
