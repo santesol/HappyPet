@@ -1,6 +1,6 @@
 import { Produto } from '../components/product-card/product-card';
 
-const initialProducts: Produto[] = [
+export const initialProducts: Produto[] = [
   {
     id: 1,
     nome: 'Coleira Happy',
@@ -35,6 +35,60 @@ const initialProducts: Produto[] = [
     preco: 49.9,
     imagem: 'https://http2.mlstatic.com/D_NQ_NP_2X_941705-MLB110915809872_052026-F-comedouro-bebedouro-inox-304-pet-base-antiderrapante-1500ml.webp',
     categoria: 'Alimentação',
+    favorito: false
+  },
+  {
+    id: 5,
+    nome: 'Ração Premium',
+    descricao: 'Nutrição completa para o dia a dia',
+    preco: 119.9,
+    imagem: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-9DbGAa5RvMX1eXAmeitvf_fbUwzAhAqxm3aHhuMdiQ&s=10',
+    categoria: 'Alimentação',
+    favorito: false
+  },
+  {
+    id: 6,
+    nome: 'Guia para Passeio',
+    descricao: 'Guia resistente e confortável para passeios',
+    preco: 34.9,
+    imagem: 'https://images.petz.com.br/fotos/1676655935788.jpg',
+    categoria: 'Coleiras',
+    favorito: false
+  },
+  {
+    id: 7,
+    nome: 'Arranhador para Gatos',
+    descricao: 'Espaço para brincar e cuidar das unhas',
+    preco: 79.9,
+    imagem: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPl-Q8aB4dDOAG5i7RYRFbvSGc5p1WwEFT4C6VYUUHzA&s=10',
+    categoria: 'Brinquedos',
+    favorito: false
+  },
+  {
+    id: 8,
+    nome: 'Areia Higiênica',
+    descricao: 'Mais praticidade para a higiene do seu gato',
+    preco: 24.9,
+    imagem: 'https://images.petz.com.br/fotos/20035570000079_1738776215639.jpg',
+    categoria: 'Higiene',
+    favorito: false
+  },
+  {
+    id: 9,
+    nome: 'Bolsa de Transporte',
+    descricao: 'Transporte seu pet com conforto e segurança',
+    preco: 139.9,
+    imagem: 'https://http2.mlstatic.com/D_NQ_NP_2X_939203-MLB119829745067_102026-F-bolsa-transporte-pet-aviao-cabine-caes-gatos-viagem.webp',
+    categoria: 'Acessórios',
+    favorito: false
+  },
+  {
+    id: 10,
+    nome: 'Escova Pet',
+    descricao: 'Ajuda a remover pelos soltos com facilidade',
+    preco: 19.9,
+    imagem: 'https://cobasi.vteximg.com.br/arquivos/ids/200034/Escova-Dupla-HomePet-1.jpg?v=636715588505170000',
+    categoria: 'Higiene',
     favorito: false
   }
 ];

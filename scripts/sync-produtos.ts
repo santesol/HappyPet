@@ -1,9 +1,28 @@
 import mongoose from 'mongoose';
-import { initialProducts } from '../../Front-end/src/app/services/initial-Products.js';
+
+
+Object.assign(globalThis, {
+  localStorage: {
+    getItem: () => null,
+    setItem: () => {},
+    removeItem: () => {},
+  },
+});
 
 async function sincronizar() {
 
-  process.loadEnvFile();    
+  process.loadEnvFile();
+
+
+  const { initialProducts: produtosDoFront } = await import(
+    '../Front-end/src/app/services/products.js'
+  );
+
+
+  const initialProducts = produtosDoFront.map(p => ({
+    ...p,
+    estoque: (p as { estoque?: number }).estoque ?? 10,
+  }));
 
   const uri = process.env.DATABASE_URL;
 
@@ -55,17 +74,17 @@ async function sincronizar() {
       throw new Error('Existem IDs inválidos ou duplicados');
     }
 
-   const idsInvalidos = await produtos.countDocuments({
-  $expr: {
-    $eq: [{ $isNumber: '$_id' }, false]
-  }
-});
+    const idsInvalidos = await produtos.countDocuments({
+      $expr: {
+        $eq: [{ $isNumber: '$_id' }, false]
+      }
+    });
 
-if (idsInvalidos > 0) {
-  throw new Error(
-    'Ainda existem produtos com ObjectId ou outros IDs não numéricos'
-  );
-}
+    if (idsInvalidos > 0) {
+      throw new Error(
+        'Ainda existem produtos com ObjectId ou outros IDs não numéricos'
+      );
+    }
 
     for (const produto of initialProducts) {
 
