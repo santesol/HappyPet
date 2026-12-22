@@ -33,7 +33,9 @@
 
   <aside class="summary">
     <p>Subtotal: <strong>{{ subtotal() | currency:'BRL' }}</strong></p>
-    <button class="finalize" type="button" (click)="finalizar()">Finalizar Compra</button>
+    <button class="finalize" type="button" (click)="finalizar()" [disabled]="finalizando">
+      {{ finalizando ? 'Enviando pedido...' : 'Finalizar Compra' }}
+    </button>
   </aside>
 
 </main>

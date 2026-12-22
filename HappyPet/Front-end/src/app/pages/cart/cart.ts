@@ -5,6 +5,9 @@ import { cart, CarrinhoItem } from '../../services/cart';
 import { CurrencyPipe } from '@angular/common';
 
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { API_URL } from '../../services/api';
 
 @Component({
   selector: 'app-cart',
@@ -17,8 +20,9 @@ import { Router } from '@angular/router';
 })
 export class CartPage {
   items: CarrinhoItem[] = [];
+  finalizando = false;
 
-  constructor(private router: Router) {
+  constructor(private router: Router, private http: HttpClient) {
     this.reload();
   }
 
@@ -48,10 +52,10 @@ export class CartPage {
     return cart.subtotal();
   }
 
-  finalizar(): void {
-    const logado = localStorage.getItem('logado') === 'true';
+  async finalizar(): Promise<void> {
+    const token = localStorage.getItem('access_token');
 
-    if (!logado) {
+    if (!token) {
       window.dispatchEvent(
         new CustomEvent('notificacao', {
           detail: 'Você precisa fazer login para finalizar a compra.',
@@ -81,20 +85,37 @@ export class CartPage {
       return;
     }
 
-    const numeroPedido = Math.floor(100000 + Math.random() * 900000);
+    this.finalizando = true;
+    try {
+      const resposta = await firstValueFrom(
+        this.http.post<{ pedido: { _id: string } }>(
+          `${API_URL}/pedidos`,
+          {
+            itens: this.items.map(({ produto, quantidade }) => ({
+              produtoId: produto.id,
+              quantidade,
+            })),
+          },
+          { headers: { Authorization: `Bearer ${token}` } },
+        ),
+      );
 
-    console.log('Pedido finalizado:', {
-      numero: numeroPedido,
-      itens: cart.listar(),
-      total: total,
-    });
-
-    localStorage.setItem('ultimoPedido', numeroPedido.toString());
-
-    cart.limpar();
-
-    this.reload();
-
-    this.router.navigate(['/pedido-confirmado']);
+      localStorage.setItem('ultimoPedido', resposta.pedido._id);
+      cart.limpar();
+      this.reload();
+      this.router.navigate(['/pedido-confirmado']);
+    } catch (erro) {
+      const mensagem = (erro as { error?: { message?: string | string[] } })
+        .error?.message;
+      window.dispatchEvent(
+        new CustomEvent('notificacao', {
+          detail: Array.isArray(mensagem)
+            ? mensagem[0]
+            : mensagem || 'Não foi possível registrar o pedido. Tente novamente.',
+        }),
+      );
+    } finally {
+      this.finalizando = false;
+    }
   }
 }

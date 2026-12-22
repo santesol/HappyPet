@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { productsService } from '../../services/products';
+import { ProductsService } from '../../services/products';
 import { Produto } from '../../components/product-card/product-card';
 import { cart } from '../../services/cart';
 import { CurrencyPipe } from '@angular/common';
@@ -22,7 +22,11 @@ export class ProductDetail {
   loading = signal(true);
   carregamentoErro = signal('');
 
-  constructor(private route: ActivatedRoute, private router: Router) {
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private productsService: ProductsService,
+  ) {
     void this.carregarProduto();
   }
 
@@ -32,7 +36,7 @@ export class ProductDetail {
     this.carregamentoErro.set('');
 
     try {
-      const produto = await productsService.buscarPorIdAsync(id);
+      const produto = await this.productsService.buscarPorIdAsync(id);
 
       if (!produto) {
         this.loading.set(false);
@@ -60,8 +64,8 @@ export class ProductDetail {
   alternarFavorito(): void {
     if (!this.produto) return;
 
-    productsService.alternarFavorito(this.produto.id);
-    this.produto = productsService.buscarPorId(this.produto.id);
+    this.productsService.alternarFavorito(this.produto.id);
+    this.produto = this.productsService.buscarPorId(this.produto.id);
 
     window.dispatchEvent(
       new CustomEvent('notificacao', {

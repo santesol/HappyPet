@@ -37,34 +37,10 @@ export class RecuperarSenha {
       return;
     }
 
-    const usuarioSalvo = localStorage.getItem('usuario');
-
-    if (!usuarioSalvo) {
-      window.dispatchEvent(
-        new CustomEvent('notificacao', {
-          detail: 'Nenhum usuário cadastrado.',
-        }),
-      );
-
-      return;
-    }
-
-    const usuario = JSON.parse(usuarioSalvo);
-
-    const emailDigitado = this.recuperarForm.value.email;
-
-    if (emailDigitado === usuario.email) {
-      window.dispatchEvent(
-        new CustomEvent('notificacao', {
-          detail: 'E-mail encontrado! Sua senha é: ' + usuario.senha,
-        }),
-      );
-    } else {
-      window.dispatchEvent(
-        new CustomEvent('notificacao', {
-          detail: 'Não encontramos nenhum usuário com esse e-mail.',
-        }),
-      );
-    }
+    window.dispatchEvent(
+      new CustomEvent('notificacao', {
+        detail: 'A recuperação de senha ainda não está disponível. Entre em contato com o suporte.',
+      }),
+    );
   }
 }

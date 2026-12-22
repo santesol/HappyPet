@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ProductCard, Produto } from '../../components/product-card/product-card';
-import { productsService } from '../../services/products';
+import { ProductsService } from '../../services/products';
 import { cart } from '../../services/cart';
 import { Router } from '@angular/router';
 
@@ -14,17 +14,26 @@ export class Favoritos {
 
   produtos: Produto[] = [];
 
-  constructor(public router: Router) {
-    this.carregarFavoritos();
+  constructor(public router: Router, private productsService: ProductsService) {
+    void this.carregarFavoritos();
   }
 
-  carregarFavoritos(): void {
-    this.produtos = productsService.listarFavoritos();
+  async carregarFavoritos(): Promise<void> {
+    try {
+      await this.productsService.listarAsync();
+      this.produtos = this.productsService.listarFavoritos();
+    } catch {
+      window.dispatchEvent(
+        new CustomEvent('notificacao', {
+          detail: 'Não foi possível carregar os produtos favoritos.',
+        }),
+      );
+    }
   }
 
   atualizarFavorito(produto: Produto): void {
-    productsService.alternarFavorito(produto.id);
-    this.carregarFavoritos();
+    this.productsService.alternarFavorito(produto.id);
+    this.produtos = this.productsService.listarFavoritos();
   }
 
   adicionarAoCarrinho(produto: Produto): void {

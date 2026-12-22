@@ -2,7 +2,7 @@ import { Component, computed, signal, ElementRef, ViewChild } from '@angular/cor
 import { ProductCard, Produto } from '../../components/product-card/product-card';
 import { ProductCardSkeleton } from '../../components/product-card-skeleton/product-card-skeleton';
 import { cart } from '../../services/cart';
-import { productsService } from '../../services/products';
+import { ProductsService } from '../../services/products';
 import { Router } from '@angular/router';
 
 @Component({
@@ -66,7 +66,7 @@ export class Catalog {
 
   produtosDestaque = computed(() => this.produtos().slice(0, 6));
 
-  constructor(private router: Router) {
+  constructor(private router: Router, private productsService: ProductsService) {
     void this.carregarProdutos();
   }
 
@@ -75,7 +75,7 @@ export class Catalog {
     this.carregamentoErro.set('');
 
     try {
-      this.produtos.set(await productsService.listarAsync());
+      this.produtos.set(await this.productsService.listarAsync());
     } catch {
       this.carregamentoErro.set('Não foi possível carregar os produtos. Tente novamente.');
     } finally {
@@ -95,8 +95,8 @@ export class Catalog {
   }
 
   atualizarFavorito(produto: Produto): void {
-    productsService.alternarFavorito(produto.id);
-    this.produtos.set(productsService.listar());
+    this.productsService.alternarFavorito(produto.id);
+    this.produtos.set(this.productsService.listar());
   }
 
   adicionarAoCarrinho(produto: Produto): void {

@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../services/auth';
 
 @Component({
   selector: 'app-login',
@@ -20,6 +21,7 @@ export class Login {
     private fb: FormBuilder,
 
     private router: Router,
+    private authService: AuthService,
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -28,7 +30,7 @@ export class Login {
     });
   }
 
-  entrar(): void {
+  async entrar(): Promise<void> {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
 
@@ -41,42 +43,27 @@ export class Login {
       return;
     }
 
-    const dados = this.loginForm.value;
+    const { email, senha } = this.loginForm.getRawValue();
+    if (!email || !senha) return;
 
-    const usuarioSalvo = localStorage.getItem('usuario');
-
-    if (!usuarioSalvo) {
+    try {
+      await this.authService.entrar(email, senha);
       window.dispatchEvent(
         new CustomEvent('notificacao', {
-          detail: 'Nenhum usuário cadastrado. Faça seu cadastro primeiro.',
+          detail: 'Login realizado com sucesso!',
         }),
       );
-
-      return;
-    }
-
-    const usuario = JSON.parse(usuarioSalvo);
-
-    if (dados.email !== usuario.email || dados.senha !== usuario.senha) {
+      this.router.navigate(['/']);
+    } catch (erro) {
+      const mensagem = (erro as { error?: { message?: string | string[] } })
+        .error?.message;
       window.dispatchEvent(
         new CustomEvent('notificacao', {
-          detail: 'E-mail ou senha incorretos.',
+          detail: Array.isArray(mensagem)
+            ? mensagem[0]
+            : mensagem || 'E-mail ou senha incorretos. Verifique a conexão com o servidor.',
         }),
       );
-
-      return;
     }
-
-    localStorage.setItem('logado', 'true');
-
-    window.dispatchEvent(new Event('loginAlterado'));
-
-    window.dispatchEvent(
-      new CustomEvent('notificacao', {
-        detail: 'Login realizado com sucesso!',
-      }),
-    );
-
-    this.router.navigate(['/']);
   }
 }

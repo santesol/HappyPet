@@ -2,6 +2,7 @@ import { Component, signal, HostListener, ViewChild, ElementRef, AfterViewInit }
 import { RouterOutlet, RouterLink, Router, NavigationEnd } from '@angular/router';
 import { cart } from './services/cart';
 import { Sidebar } from './shared/sidebar/sidebar';
+import { AuthService } from './services/auth';
 
 
 @Component({
@@ -38,7 +39,7 @@ export class App implements AfterViewInit {
   private contadorProdutosAdicionados = 0;
   private timeoutAccountPopover: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(private router: Router) {
+  constructor(private router: Router, private authService: AuthService) {
     this.verificarLogin();
 
     window.addEventListener('loginAlterado', () => {
@@ -113,7 +114,7 @@ export class App implements AfterViewInit {
   }
 
   sair(): void {
-    localStorage.removeItem('logado');
+    this.authService.sair();
 
     this.logado = false;
 

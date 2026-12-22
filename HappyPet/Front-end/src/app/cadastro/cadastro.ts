@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
-
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../services/auth';
 
 @Component({
   selector: 'app-cadastro',
@@ -20,19 +19,20 @@ export class Cadastro {
   constructor(
     private fb: FormBuilder,
     private router: Router,
+    private authService: AuthService,
   ) {
     this.cadastroForm = this.fb.group({
       nome: ['', Validators.required],
 
       email: ['', [Validators.required, Validators.email]],
 
-      senha: ['', [Validators.required, Validators.minLength(6)]],
+      senha: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(32)]],
 
       confirmarSenha: ['', Validators.required],
     });
   }
 
-  cadastrar(): void {
+  async cadastrar(): Promise<void> {
     if (this.cadastroForm.invalid) {
       this.cadastroForm.markAllAsTouched();
 
@@ -45,7 +45,7 @@ export class Cadastro {
       return;
     }
 
-    const dados = this.cadastroForm.value;
+    const dados = this.cadastroForm.getRawValue();
 
     if (dados.senha !== dados.confirmarSenha) {
       window.dispatchEvent(
@@ -57,29 +57,29 @@ export class Cadastro {
       return;
     }
 
-    const usuario = {
-      nome: dados.nome ?? '',
-
-      email: dados.email ?? '',
-
-      senha: dados.senha ?? '',
-    };
-
-    localStorage.setItem('usuario', JSON.stringify(usuario));
-
-    // Inicia a sessão automaticamente após o cadastro.
-    localStorage.setItem('logado', 'true');
-    window.dispatchEvent(new Event('loginAlterado'));
-
-    window.dispatchEvent(
-      new CustomEvent('notificacao', {
-        detail: 'Cadastro realizado com sucesso! 🐾',
-      }),
-    );
-
-    this.cadastroForm.reset();
-
-    // Leva o usuário para a página inicial já autenticado.
-    this.router.navigate(['/']);
+    try {
+      await this.authService.cadastrar(
+        dados.nome ?? '',
+        dados.email ?? '',
+        dados.senha ?? '',
+      );
+      window.dispatchEvent(
+        new CustomEvent('notificacao', {
+          detail: 'Cadastro realizado com sucesso!',
+        }),
+      );
+      this.cadastroForm.reset();
+      this.router.navigate(['/']);
+    } catch (erro) {
+      const mensagem = (erro as { error?: { message?: string | string[] } })
+        .error?.message;
+      window.dispatchEvent(
+        new CustomEvent('notificacao', {
+          detail: Array.isArray(mensagem)
+            ? mensagem[0]
+            : mensagem || 'Não foi possível cadastrar. Verifique se o servidor está disponível.',
+        }),
+      );
+    }
   }
 }

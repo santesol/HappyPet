@@ -1,6 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {beforeEach, describe, expect} from '@angular/core/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { Catalog } from './catalog';
+import { provideRouter } from '@angular/router';
+import { ProductsService } from '../../services/products';
+
+const produtos = [
+  { id: 1, nome: 'Coleira Happy', descricao: 'Coleira confortável', preco: 39.9, imagem: '', categoria: 'Coleiras', favorito: false },
+  { id: 2, nome: 'Mordedor', descricao: 'Brinquedo resistente', preco: 29.9, imagem: '', categoria: 'Brinquedos', favorito: false },
+  { id: 3, nome: 'Bola Pet', descricao: 'Brinquedo divertido', preco: 19.9, imagem: '', categoria: 'Brinquedos', favorito: false },
+  { id: 4, nome: 'Arranhador', descricao: 'Brinquedo para gatos', preco: 79.9, imagem: '', categoria: 'Brinquedos', favorito: false },
+];
 
 describe('Catalog', () => {
   let component: Catalog;
@@ -9,6 +18,17 @@ describe('Catalog', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Catalog],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ProductsService,
+          useValue: {
+            listarAsync: () => Promise.resolve(produtos),
+            listar: () => produtos,
+            alternarFavorito: () => undefined,
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Catalog);
